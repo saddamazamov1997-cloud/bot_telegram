@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Bilimdon — kunlik intellektual test</title>
+<link rel="icon" href="assets/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ISM SO'RASH (birinchi marta) -->
+  <div id="view-name" class="view" hidden>
+    <div class="name-prompt">
+      <img class="name-prompt-logo" src="assets/logo.png" alt="" />
+      <h2>Ism-familiyangizni kiriting</h2>
+      <p class="muted center">Bu — natijalaringiz reyting va admin hisobotida to'g'ri ko'rinishi uchun kerak.</p>
+      <input type="text" id="name-input" placeholder="Masalan: Sardorov Aziz" />
+      <button class="btn btn-primary btn-full" id="btn-save-name">Davom etish</button>
+      <p class="form-msg" id="name-msg"></p>
+    </div>
+  </div>
+
+  <!-- Yuklanmoqda -->
+  <div id="view-loading" class="view view-loading">
+    <div class="arch-mark"></div>
+    <p class="loading-text">Yuklanmoqda…</p>
+  </div>
+
+  <!-- Ulanish xatosi (Telegram tashqarisida ochilganda) -->
+  <div id="view-error" class="view" hidden>
+    <div class="error-card">
+      <img class="error-logo" src="assets/logo.png" alt="Xoja Buxoriy" />
+      <h2>Ulanib bo'lmadi</h2>
+      <p id="error-text">Bu ilova faqat Telegram bot ichida, Mini App sifatida ishlaydi. Iltimos, botga qayting va tugma orqali oching.</p>
+    </div>
+  </div>
+
+  <!-- Asosiy: TEST -->
+  <main id="view-test" class="view" hidden>
+    <div class="hero-banner">
+      <div class="hero-banner-overlay"></div>
+      <div class="hero-banner-content">
+        <img class="hero-banner-logo" src="assets/logo.png" alt="" />
+        <span class="hero-banner-title">Bilimdon</span>
+      </div>
+    </div>
+    <div class="greeting-row">
+      <span class="topbar-user" id="topbar-user"></span>
+    </div>
+
+    <div class="profile-strip" id="profile-strip" hidden>
+      <span class="chip chip-streak" id="chip-streak">🔥 0 kun</span>
+      <span class="chip chip-level" id="chip-level">Daraja 1</span>
+      <div class="badge-row" id="badge-row"></div>
+    </div>
+
+    <div class="announcement-banner" id="announcement-banner" hidden>
+      <span class="announcement-icon">📢</span>
+      <p class="announcement-text" id="announcement-text"></p>
+      <button class="announcement-close" id="announcement-close">✕</button>
+    </div>
+
+    <section id="quiz-empty" class="panel" hidden>
+      <div class="arch-hero small">
+        <div class="arch-hero-inner">
+          <p class="hero-kicker">Bugungi test</p>
+          <h1>Hali tayyor emas</h1>
+        </div>
+      </div>
+      <p class="muted center">Admin bugungi testni hali joylamagan. Birozdan so'ng qaytib ko'ring.</p>
+    </section>
+
+    <section id="quiz-intro" class="panel" hidden>
+      <div class="arch-hero">
+        <div class="arch-hero-inner">
+          <p class="hero-kicker" id="intro-date"></p>
+          <h1 id="intro-title">—</h1>
+          <p class="hero-sub" id="intro-count"></p>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-start">Boshlash</button>
+    </section>
+
+    <section id="quiz-active" class="panel" hidden>
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <span class="progress-label" id="progress-label">1 / 10</span>
+        <span class="timer-badge" id="timer-badge" hidden>⏱ 20</span>
+      </div>
+      <img class="question-image" id="question-image" hidden />
+      <h2 class="question-text" id="question-text">—</h2>
+      <div class="options" id="options-list"></div>
+      <button class="btn btn-primary btn-full" id="btn-next" disabled>Keyingisi</button>
+    </section>
+
+    <section id="quiz-result" class="panel" hidden>
+      <div class="result-badge" id="result-badge">
+        <span class="result-score" id="result-score">0/0</span>
+      </div>
+      <h2 class="result-title" id="result-title">—</h2>
+      <p class="muted center" id="result-sub"></p>
+      <button class="btn btn-secondary btn-full" id="btn-goto-leaderboard">Reytingni ko'rish</button>
+    </section>
+  </main>
+
+  <!-- REYTING -->
+  <main id="view-leaderboard" class="view" hidden>
+    <header class="topbar">
+      <img class="topbar-logo" src="assets/logo.png" alt="" />
+      <div class="topbar-text">
+        <span class="topbar-eyebrow">Reyting</span>
+        <span class="topbar-user" id="lb-date"></span>
+      </div>
+    </header>
+    <div class="admin-tabs">
+      <button class="admin-tab period-tab active" data-period="daily">Kunlik</button>
+      <button class="admin-tab period-tab" data-period="weekly">Haftalik</button>
+      <button class="admin-tab period-tab" data-period="monthly">Oylik</button>
+    </div>
+
+    <div class="panel">
+      <div id="lb-empty" class="muted center" hidden>Hozircha hech kim test topshirmagan. Birinchi bo'ling!</div>
+      <ol class="lb-list" id="lb-list"></ol>
+    </div>
+  </main>
+
+  <!-- BELLASHUV -->
+  <main id="view-duel" class="view" hidden>
+    <header class="topbar">
+      <img class="topbar-logo" src="assets/logo.png" alt="" />
+      <div class="topbar-text">
+        <span class="topbar-eyebrow">Bellashuv</span>
+        <span class="topbar-user">Do'stingiz bilan raqobatlashing</span>
+      </div>
+    </header>
+
+    <section id="duel-empty" class="panel" hidden>
+      <div class="arch-hero small">
+        <div class="arch-hero-inner">
+          <p class="hero-kicker">1 ga 1</p>
+          <h1>Do'stingizni chaqiring</h1>
+          <p class="hero-sub">5 ta tasodifiy savol, kim ko'proq to'g'ri topsa — g'olib!</p>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-new-duel">Yangi bellashuv boshlash</button>
+      <p class="form-msg" id="duel-empty-msg"></p>
+    </section>
+
+    <section id="duel-invited" class="panel" hidden>
+      <div class="arch-hero small">
+        <div class="arch-hero-inner">
+          <p class="hero-kicker">Taklif</p>
+          <h1 id="duel-invite-title">Sizni bellashuvga taklif qilishdi</h1>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-accept-duel">Boshlash</button>
+    </section>
+
+    <section id="duel-active" class="panel" hidden>
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="duel-progress-fill"></div></div>
+        <span class="progress-label" id="duel-progress-label">1 / 5</span>
+      </div>
+      <img class="question-image" id="duel-question-image" hidden />
+      <h2 class="question-text" id="duel-question-text">—</h2>
+      <div class="options" id="duel-options-list"></div>
+      <button class="btn btn-primary btn-full" id="btn-duel-next" disabled>Keyingisi</button>
+    </section>
+
+    <section id="duel-share" class="panel" hidden>
+      <div class="result-badge"><span class="result-score" id="duel-my-score">0/5</span></div>
+      <h2 class="result-title">Havolani do'stingizga yuboring</h2>
+      <p class="muted center">Ular javob bergach, kim g'olib bo'lganini ikkalangizga ham yuboramiz.</p>
+      <button class="btn btn-secondary btn-full" id="btn-share-duel">Havolani ulashish</button>
+    </section>
+
+    <section id="duel-result" class="panel" hidden>
+      <h2 class="result-title" id="duel-result-title">—</h2>
+      <div class="duel-vs">
+        <div class="duel-side">
+          <span class="duel-name" id="duel-me-name">Siz</span>
+          <span class="duel-score" id="duel-me-score">0</span>
+        </div>
+        <span class="duel-vs-label">vs</span>
+        <div class="duel-side">
+          <span class="duel-name" id="duel-opp-name">Raqib</span>
+          <span class="duel-score" id="duel-opp-score">0</span>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-duel-again">Yana bellashuv boshlash</button>
+    </section>
+  </main>
+
+  <!-- ADMIN -->
+  <main id="view-admin" class="view" hidden>
+    <header class="topbar">
+      <img class="topbar-logo" src="assets/logo.png" alt="" />
+      <div class="topbar-text">
+        <span class="topbar-eyebrow">Admin</span>
+        <span class="topbar-user">Testlarni boshqarish</span>
+      </div>
+    </header>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-admin-tab="new">Yangi test</button>
+      <button class="admin-tab" data-admin-tab="history">Testlar tarixi</button>
+      <button class="admin-tab" data-admin-tab="overall">Umumiy reyting</button>
+      <button class="admin-tab" data-admin-tab="announcement">E'lon</button>
+    </div>
+
+    <section id="admin-new" class="panel admin-panel">
+      <label class="field">
+        <span>Sarlavha</span>
+        <input type="text" id="new-title" placeholder="Masalan: Mantiq va bilimdonlik — 12-son" />
+      </label>
+      <label class="field">
+        <span>Sana</span>
+        <input type="date" id="new-date" />
+      </label>
+      <label class="field">
+        <span>Har savolga vaqt (soniya)</span>
+        <input type="number" id="new-time" min="5" max="300" value="20" />
+      </label>
+      <p class="muted" style="margin: -8px 0 14px;">0 kiritsangiz — vaqt chegarasi bo'lmaydi.</p>
+
+      <div id="questions-builder"></div>
+
+      <button class="btn btn-ghost btn-full" id="btn-add-question">+ Savol qo'shish</button>
+      <button class="btn btn-primary btn-full" id="btn-save-test">Testni saqlash</button>
+      <p class="form-msg" id="new-msg"></p>
+    </section>
+
+    <section id="admin-history" class="panel admin-panel" hidden>
+      <div id="history-list"></div>
+    </section>
+
+    <section id="admin-results" class="panel admin-panel" hidden>
+      <button class="btn btn-ghost" id="btn-back-history">← Orqaga</button>
+      <h2 id="results-title" class="results-title"></h2>
+      <div id="results-list"></div>
+    </section>
+
+    <section id="admin-overall" class="panel admin-panel" hidden>
+      <p class="muted">Barcha testlar bo'yicha jami to'g'ri javoblar soni.</p>
+      <ol class="lb-list" id="overall-list"></ol>
+    </section>
+
+    <section id="admin-announcement" class="panel admin-panel" hidden>
+      <p class="muted">Yozgan matningiz botdan barcha foydalanuvchilarga xabar sifatida yuboriladi va ilova ichida ham ko'rinadi.</p>
+      <label class="field">
+        <span>E'lon matni</span>
+        <textarea id="announcement-input" rows="4" placeholder="Masalan: Ertaga soat 20:00'da maxsus bellashuv kechasi bo'ladi!"></textarea>
+      </label>
+      <button class="btn btn-primary btn-full" id="btn-send-announcement">Yuborish</button>
+      <p class="form-msg" id="announcement-msg"></p>
+    </section>
+  </main>
+
+  <!-- SOZLAMALAR -->
+  <main id="view-settings" class="view" hidden>
+    <header class="topbar">
+      <img class="topbar-logo" src="assets/logo.png" alt="" />
+      <div class="topbar-text">
+        <span class="topbar-eyebrow">Sozlamalar</span>
+        <span class="topbar-user">Foydali havolalar</span>
+      </div>
+    </header>
+    <div class="panel">
+      <a class="settings-item" id="link-channel" target="_blank" rel="noopener">
+        <span class="settings-icon">📢</span>
+        <div class="settings-item-text">
+          <span class="settings-item-title">Telegram kanalimiz</span>
+          <span class="settings-item-sub">Yangiliklar va e'lonlar</span>
+        </div>
+        <span class="settings-arrow">›</span>
+      </a>
+      <a class="settings-item" id="link-admin" target="_blank" rel="noopener">
+        <span class="settings-icon">💬</span>
+        <div class="settings-item-text">
+          <span class="settings-item-title">Admin bilan bog'lanish</span>
+          <span class="settings-item-sub">Savol yoki taklifingiz bo'lsa</span>
+        </div>
+        <span class="settings-arrow">›</span>
+      </a>
+      <button class="settings-item settings-item-btn" id="link-edit-name">
+        <span class="settings-icon">✏️</span>
+        <div class="settings-item-text">
+          <span class="settings-item-title">Ism-familiyani o'zgartirish</span>
+          <span class="settings-item-sub" id="current-name-sub">—</span>
+        </div>
+        <span class="settings-arrow">›</span>
+      </button>
+      <div class="settings-footer">
+        <img src="assets/logo.png" alt="" />
+        <p>Xoja Buxoriy o'rta maxsus islom ta'lim muassasasi</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- PASTKI TABLAR -->
+  <nav id="tabbar" class="tabbar" hidden>
+    <button class="tab-btn active" data-tab="test">
+      <span class="tab-dot"></span>Test
+    </button>
+    <button class="tab-btn" data-tab="leaderboard">
+      <span class="tab-dot"></span>Reyting
+    </button>
+    <button class="tab-btn" data-tab="duel">
+      <span class="tab-dot"></span>Bellashuv
+    </button>
+    <button class="tab-btn" data-tab="admin" id="tab-admin" hidden>
+      <span class="tab-dot"></span>Admin
+    </button>
+    <button class="tab-btn" data-tab="settings">
+      <span class="tab-dot"></span>Sozlama
+    </button>
+  </nav>
+
+</div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
